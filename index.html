@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Duel Hantu Nusantara</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="game-shell">
+    <div id="game-stage" role="application" aria-label="Duel Hantu Nusantara">
+      <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+      <!-- HUD Pertarungan -->
+      <header id="hud" class="hud hidden" aria-live="polite">
+        <div class="hud-top">
+          <!-- Panel Pemain (Jawara) -->
+          <section class="fighter-panel fighter-left">
+            <div class="fighter-meta">
+              <div class="fighter-identity">
+                <span class="fighter-name" id="p1-name">JAWARA</span>
+                <span class="fighter-sub" id="p1-sub">Pendekar Silat</span>
+              </div>
+              <span class="fighter-hp-text" id="p1-hp-text">120 / 120</span>
+            </div>
+            <div class="bar-frame hp-frame">
+              <div class="bar-delay" id="p1-hp-delay"></div>
+              <div class="bar-fill hp-fill-p1" id="p1-hp-fill"></div>
+            </div>
+            <div class="meter-row">
+              <div class="bar-frame meter-frame" id="p1-meter-frame">
+                <div class="bar-fill meter-fill" id="p1-meter-fill"></div>
+              </div>
+              <span class="meter-label" id="p1-meter-label">TENAGA KERIS 0%</span>
+            </div>
+            <div class="combo-badge hidden" id="p1-combo">2 HIT COMBO!</div>
+          </section>
+
+          <!-- Panel Tengah (Timer & Tahap) -->
+          <section class="hud-center">
+            <div class="stage-pill" id="hud-stage-label">TAHAP 1 / 3</div>
+            <div class="timer-box" id="round-timer">99</div>
+            <div class="hud-tools">
+              <button type="button" class="tool-btn" id="btn-mute" title="Suara (M)">SUARA: ON</button>
+              <button type="button" class="tool-btn" id="btn-hitbox" title="Tampilkan Area Tubuh & Serangan (H)">HITBOX: OFF</button>
+              <button type="button" class="tool-btn" id="btn-menu-hud" title="Kembali ke Menu (Esc)">MENU</button>
+            </div>
+          </section>
+
+          <!-- Panel Lawan (Hantu) -->
+          <section class="fighter-panel fighter-right">
+            <div class="fighter-meta">
+              <span class="fighter-hp-text" id="p2-hp-text">110 / 110</span>
+              <div class="fighter-identity">
+                <span class="fighter-name" id="p2-name">POCONG</span>
+                <span class="fighter-sub" id="p2-sub">Roh Kain Kafan</span>
+              </div>
+            </div>
+            <div class="bar-frame hp-frame mirrored">
+              <div class="bar-delay" id="p2-hp-delay"></div>
+              <div class="bar-fill hp-fill-p2" id="p2-hp-fill"></div>
+            </div>
+            <div class="stage-pips" id="stage-pips" aria-label="Progres tahap">
+              <span class="pip" data-stage="0">I. Pocong</span>
+              <span class="pip" data-stage="1">II. Kuntilanak</span>
+              <span class="pip" data-stage="2">III. Genderuwo</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- Bar Kontrol Mini -->
+        <footer class="controls-strip" aria-label="Panduan kontrol singkat">
+          <span><kbd>A</kbd><kbd>D</kbd> Jalan</span>
+          <span><kbd>W</kbd> Lompat</span>
+          <span><kbd>S</kbd> Tangkis</span>
+          <span><kbd>J</kbd> Pukulan Cepat</span>
+          <span><kbd>K</kbd> Tendangan Kuat</span>
+          <span><kbd>L</kbd> Tebasan Keris</span>
+        </footer>
+      </header>
+
+      <!-- Banner Ronde / Pengumuman Tengah -->
+      <div id="banner-overlay" class="banner-overlay hidden" aria-hidden="true">
+        <div class="banner-sub" id="banner-sub">TAHAP 1 — PEKARANGAN JOGLO</div>
+        <div class="banner-main" id="banner-main">MULAI!</div>
+      </div>
+
+      <!-- Layar Awal -->
+      <section id="title-screen" class="overlay-screen">
+        <div class="title-card">
+          <div class="title-emblem" aria-hidden="true">✦ MALAM PURNAMA PEKARANGAN JOGLO ✦</div>
+          <h1 class="game-title">DUEL HANTU<br /><span>NUSANTARA</span></h1>
+          <p class="game-tagline">
+            Kendalikan <strong>Jawara</strong> menghadapi tiga makhluk gaib legendaris Nusantara
+            dalam pertarungan satu lawan satu di bawah sinar bulan purnama.
+          </p>
+
+          <div class="stage-selector" role="radiogroup" aria-label="Pilihan Tahap">
+            <button type="button" class="stage-card selected" data-stage-index="0" aria-pressed="true">
+              <span class="stage-num">TAHAP 1</span>
+              <strong class="stage-boss">Pocong</strong>
+              <span class="stage-desc">Melompat berirama • Tubrukan kepala &amp; gelombang kain kafan</span>
+            </button>
+            <button type="button" class="stage-card" data-stage-index="1" aria-pressed="false">
+              <span class="stage-num">TAHAP 2</span>
+              <strong class="stage-boss">Kuntilanak</strong>
+              <span class="stage-desc">Melayang tinggi • Lincah mundur &amp; gelombang suara jarak jauh</span>
+            </button>
+            <button type="button" class="stage-card" data-stage-index="2" aria-pressed="false">
+              <span class="stage-num">TAHAP 3</span>
+              <strong class="stage-boss">Genderuwo</strong>
+              <span class="stage-desc">Langkah berat &amp; darah tebal • Hantam tanah berdaya rusak tinggi</span>
+            </button>
+          </div>
+
+          <div class="title-actions">
+            <button type="button" class="btn-primary" id="btn-start">MULAI DUEL</button>
+            <button type="button" class="btn-secondary" id="btn-sound-title">SUARA: AKTIF</button>
+          </div>
+
+          <div class="controls-grid">
+            <div class="ctrl-item"><kbd>A</kbd> <kbd>D</kbd><span>Jalan Kiri / Kanan</span></div>
+            <div class="ctrl-item"><kbd>W</kbd><span>Lompat</span></div>
+            <div class="ctrl-item"><kbd>S</kbd><span>Tangkis Serangan</span></div>
+            <div class="ctrl-item"><kbd>J</kbd><span>Pukulan Cepat</span></div>
+            <div class="ctrl-item"><kbd>K</kbd><span>Tendangan Kuat</span></div>
+            <div class="ctrl-item"><kbd>L</kbd><span>Tebasan Keris (Tenaga Penuh)</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Layar Menang / Kalah -->
+      <section id="result-screen" class="overlay-screen hidden">
+        <div class="result-card">
+          <div class="result-kicker" id="result-kicker">TAHAP 1 SELESAI</div>
+          <h2 class="result-title" id="result-title">KEMENANGAN JAWARA!</h2>
+          <p class="result-message" id="result-message">
+            Pocong kembali terlelap oleh ketangguhan silatmu.
+          </p>
+
+          <div class="result-stats">
+            <div class="stat-box">
+              <span class="stat-label">Sisa Darah</span>
+              <strong class="stat-val" id="stat-hp">100%</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Waktu Tersisa</span>
+              <strong class="stat-val" id="stat-time">72 dtk</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Kombo Tertinggi</span>
+              <strong class="stat-val" id="stat-combo">4 Hit</strong>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <button type="button" class="btn-primary hidden" id="btn-next-stage">LANJUT TAHAP BERIKUTNYA</button>
+            <button type="button" class="btn-primary" id="btn-retry">ULANG CEPAT (R)</button>
+            <button type="button" class="btn-secondary" id="btn-back-menu">PILIH TAHAP</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
